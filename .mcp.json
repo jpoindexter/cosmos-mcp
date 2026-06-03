@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cosmos": {
+      "command": "node",
+      "args": ["/Users/jasonpoindexter/Documents/GitHub/cosmos mcp/dist/index.js"]
+    }
+  }
+}
