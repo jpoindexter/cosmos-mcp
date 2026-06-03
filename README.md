@@ -2,7 +2,7 @@
 
 > MCP server for [cosmos.so](https://cosmos.so) — lets Claude search, browse, and save to your Cosmos boards.
 
-<video src="https://github.com/jpoindexter/cosmos-mcp/releases/download/v1.0.0/Cosmos_MCP_demo_2x.mp4" controls autoplay muted loop></video>
+<video src="assets/demo.mp4" controls autoplay muted loop></video>
 
 ![cosmos.so](assets/screenshot.png)
 
