@@ -6,6 +6,19 @@ let sessionCookie = process.env.COSMOS_SESSION_COOKIE ?? "";
 let accessToken = process.env.COSMOS_ACCESS_TOKEN ?? "";
 let refreshToken = process.env.COSMOS_REFRESH_TOKEN ?? "";
 
+// Serialize all GraphQL requests with a minimum gap between them
+const REQUEST_INTERVAL_MS = 350;
+let requestQueue = Promise.resolve();
+
+function enqueue<T>(fn: () => Promise<T>): Promise<T> {
+  const result = requestQueue.then(fn);
+  requestQueue = result.then(
+    () => new Promise<void>(resolve => setTimeout(resolve, REQUEST_INTERVAL_MS)),
+    () => new Promise<void>(resolve => setTimeout(resolve, REQUEST_INTERVAL_MS)),
+  );
+  return result;
+}
+
 export function setTokens(access: string, refresh: string): void {
   accessToken = access;
   refreshToken = refresh;
@@ -46,10 +59,8 @@ export async function gql<T>(
     headers["Cookie"] = sessionCookie;
   }
 
-  const response = await axios.post<GqlResponse<T>>(
-    `${GRAPHQL_URL}?q=${operationName}`,
-    body,
-    { headers, timeout: 30000 }
+  const response = await enqueue(() =>
+    axios.post<GqlResponse<T>>(`${GRAPHQL_URL}?q=${operationName}`, body, { headers, timeout: 30000 })
   );
 
   const { data, errors } = response.data;
