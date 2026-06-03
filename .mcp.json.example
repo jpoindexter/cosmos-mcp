@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "cosmos": {
+      "command": "node",
+      "args": ["/absolute/path/to/cosmos-mcp/dist/index.js"],
+      "env": {
+        "COSMOS_ACCESS_TOKEN": "your_jwt_here"
+      }
+    }
+  }
+}
