@@ -2,6 +2,8 @@
 
 > MCP server for [cosmos.so](https://cosmos.so) — lets Claude search, browse, and save to your Cosmos boards.
 
+<video src="https://github.com/jpoindexter/cosmos-mcp/releases/download/v1.0.0/Cosmos_MCP_demo_2x.mov" controls autoplay muted loop></video>
+
 ![cosmos.so](assets/screenshot.png)
 
 **15 tools.** Search visual elements, explore boards, save URLs, discover similar content — all from Claude. No official API exists; shapes were reverse-engineered from browser traffic and may change without notice.
