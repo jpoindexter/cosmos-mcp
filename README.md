@@ -93,6 +93,11 @@ Tokens last ~7 days. When one expires, get a fresh one the same way or call `cos
 
 ## Usage
 
+Talk to it in plain language — Claude picks the tool. Two tiers:
+
+- **No token needed** — the six read-only tools (search, trending, board lookup) work immediately after install. Skip the `env` block entirely.
+- **Token unlocks the rest** — saving, your boards, and similar-element lookups need auth. Set `COSMOS_ACCESS_TOKEN`, or just say *"log into cosmos as me@email.com"* and Claude calls `cosmos_login` at runtime.
+
 ```
 "Search cosmos for brutalist typography"
 → returns elements with image URLs, source links, authors
