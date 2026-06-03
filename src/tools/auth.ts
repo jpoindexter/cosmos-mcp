@@ -71,6 +71,7 @@ Run this first if you haven't set COSMOS_ACCESS_TOKEN. Tokens persist for the MC
           userId: result.user.id,
           username: result.user.username,
           email: result.user.email,
+          accessToken: result.accessToken,
           message: "Authenticated. All cosmos tools are now available.",
         };
 
