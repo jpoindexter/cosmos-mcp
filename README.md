@@ -145,3 +145,25 @@ src/
     library.ts   cosmos_save_to_cluster, cosmos_save_url, cosmos_get_connectable_clusters
     user.ts      cosmos_get_me, cosmos_get_featured_elements, cosmos_get_similar_elements
 ```
+
+---
+
+## Contributing
+
+PRs and issues welcome. cosmos.so has no public API — every GraphQL shape here was reverse-engineered from browser traffic, so new tools start with the Network tab.
+
+**Add a tool:**
+
+1. Capture the real request — cosmos.so → DevTools → **Network** → trigger the action → copy the operation name, query, and variables.
+2. Add the handler to the matching `src/tools/*.ts` (or a new file for a new domain).
+3. Call `gql<ResponseType>(operationName, query, variables)` from `client.ts`. Wrap in try/catch, return `handleError(err)` on failure.
+4. Give it a `.strict()` Zod input schema and return `{ content: [{ type: "text", text: ... }] }` — errors go in the text, never thrown.
+5. Register a new file in `src/index.ts`. Run `npm run build` to verify types compile.
+
+**Conventions:**
+
+- Each tool file exports one `registerXTools(server: McpServer): void`.
+- `console.error` only — stdout is the MCP wire protocol.
+- Reuse the shared fragments in `fragments.ts` and formatters in `format.ts`.
+
+**Reporting a broken tool:** the API is undocumented and can change without notice. If a shape drifts, open an issue with the operation name and the error text — that's usually enough to find the new field name.
