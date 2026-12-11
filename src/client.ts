@@ -1,9 +1,10 @@
 import axios, { type AxiosError } from "axios";
+import { readLocalAuth } from "./local-auth.js";
 import { GRAPHQL_URL } from "./constants.js";
 
 // Auth state — populated by env var or cosmos_login tool call
-let sessionCookie = process.env.COSMOS_SESSION_COOKIE ?? "";
-let accessToken = process.env.COSMOS_ACCESS_TOKEN ?? "";
+let sessionCookie = process.env.COSMOS_SESSION_COOKIE ?? process.env.COSMOS_COOKIE ?? "";
+let accessToken = process.env.COSMOS_ACCESS_TOKEN ?? process.env.COSMOS_AUTHORIZATION ?? "";
 let refreshToken = process.env.COSMOS_REFRESH_TOKEN ?? "";
 
 // Serialize all GraphQL requests with a minimum gap between them
@@ -50,17 +51,25 @@ export async function gql<T>(
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     Accept: "application/graphql-response+json,application/json;q=0.9",
-    "x-client-name": "cosmos-mcp",
+    "x-client-name": "cosmos-web",
+    Origin: "https://www.cosmos.so",
+    Referer: "https://www.cosmos.so/",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   };
 
-  if (accessToken) {
-    headers["Authorization"] = `Bearer ${accessToken}`;
-  } else if (sessionCookie) {
-    headers["Cookie"] = sessionCookie;
+  const credential = accessToken || sessionCookie
+    ? { authorization: accessToken, cookie: sessionCookie }
+    : readLocalAuth();
+  if (credential.authorization) {
+    headers.Authorization = /^Bearer\s+/i.test(credential.authorization)
+      ? credential.authorization
+      : `Bearer ${credential.authorization}`;
+  } else if (credential.cookie) {
+    headers.Cookie = credential.cookie;
   }
 
   const response = await enqueue(() =>
-    axios.post<GqlResponse<T>>(`${GRAPHQL_URL}?q=${operationName}`, body, { headers, timeout: 30000 })
+    axios.post<GqlResponse<T>>(`${GRAPHQL_URL}?q=${operationName}`, body, { headers, timeout: 30000, maxRedirects: 0 })
   );
 
   const { data, errors } = response.data;
@@ -81,8 +90,7 @@ export async function gql<T>(
 export class CosmosAuthError extends Error {
   constructor() {
     super(
-      "Not authenticated. Use cosmos_login(email, password) to sign in, " +
-      "or set COSMOS_ACCESS_TOKEN env var."
+      "Not authenticated. Run cosmos-mcp login in your terminal."
     );
     this.name = "CosmosAuthError";
   }
@@ -108,7 +116,7 @@ export function handleError(error: unknown): string {
   if (isAxiosError(error)) {
     const status = error.response?.status;
     if (status === 429) return "Error: Rate limit exceeded. Wait before retrying.";
-    if (status === 403) return "Error: Forbidden. Re-run cosmos_login.";
+    if (status === 403) return "Error: Cosmos returned HTTP 403. For private operations, verify your local session with cosmos-mcp login.";
     if (error.code === "ECONNABORTED") return "Error: Request timed out. Try again.";
     return `Error: HTTP ${status ?? "unknown"} from cosmos API.`;
   }

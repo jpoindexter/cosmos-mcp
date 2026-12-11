@@ -25,10 +25,12 @@ src/
     user.ts       profile, featured content, similar elements
 ```
 
-## Tools (15 total)
+## Tools (17 total)
 
 | Tool | Auth required | Purpose |
 |------|:---:|---------|
+| `cosmos_search` | No | Filtered public search via the pinned cosmos-mcp package |
+| `cosmos_similar_elements` | No | Visually similar public elements from seed IDs |
 | `cosmos_login` | — | Authenticate (stores token in process memory) |
 | `cosmos_refresh_auth` | — | Refresh expired token |
 | `cosmos_search_elements` | No | Search visual elements |
@@ -47,11 +49,9 @@ src/
 
 ## Auth flow
 
-**Option A — env var (persistent):** Set `COSMOS_ACCESS_TOKEN=<JWT>` before starting the server. Token lasts ~7 days.
+Use `cosmos-mcp login` to verify and save a browser bearer credential locally. The server reads it on each authenticated request. Explicit environment credentials and legacy in-process sessions take precedence.
 
-**Option B — tool call (session only):** Call `cosmos_login(identifier, password)`. Token is stored in module-level vars in `client.ts` for the process lifetime.
-
-Auth errors (`UNAUTHENTICATED` code or message) → `CosmosAuthError` → tool returns instructional error string. Tell the user to call `cosmos_login` or set the env var.
+Public searches work without a credential. The terminal login stores a bearer credential only. Re-run it when Cosmos rejects an expired session.
 
 ## API facts (reverse-engineered, not publicly documented)
 

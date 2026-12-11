@@ -6,7 +6,7 @@
 
 ![cosmos.so](assets/screenshot.png)
 
-**15 tools.** Search visual elements, explore boards, save URLs, discover similar content — all from Claude. No official API exists; shapes were reverse-engineered from browser traffic and may change without notice.
+**17 tools.** Search visual elements, explore boards, save URLs, discover similar content — all from Claude. No official API exists; shapes were reverse-engineered from browser traffic and may change without notice.
 
 ---
 
@@ -16,6 +16,8 @@
 
 | Tool | Description |
 |---|---|
+| `cosmos_search` | Search public references by phrase, media type, or hex color |
+| `cosmos_similar_elements` | Find visual matches from one to five public element IDs |
 | `cosmos_search_elements` | Search images, videos, and articles by keyword |
 | `cosmos_search_clusters` | Search boards and collections by keyword |
 | `cosmos_search_global` | Search elements + boards in one call |
@@ -47,7 +49,10 @@
 git clone https://github.com/jpoindexter/cosmos-mcp.git
 cd cosmos-mcp
 npm install && npm run build
+npm install --global --prefix "$HOME/.local" "$PWD"
 ```
+
+This installs the `cosmos-mcp` command in `~/.local/bin`. Add that directory to your PATH to launch the server from any project.
 
 ### 2. Configure
 
@@ -83,20 +88,28 @@ npm install && npm run build
 }
 ```
 
-### 3. Get your token
+### 3. Sign in locally to create collections and save references
 
-Open cosmos.so → DevTools → **Network** tab → any GraphQL request → `Authorization` header → copy the value after `Bearer `.
+Open Cosmos in your browser and sign in. In DevTools, open **Network**, reload the page, and select a request to `api.cosmos.so`. Copy the full **Authorization** header value, including `Bearer`, then run:
 
-Tokens last ~7 days. When one expires, get a fresh one the same way or call `cosmos_login` from Claude.
+```bash
+cosmos-mcp login
+```
+
+Paste the header into the hidden terminal prompt. The command verifies the credential against Cosmos and stores it in `~/.config/cosmos-mcp/config.json` with owner-only permissions. MCP clients read it on the next authenticated call. Explicit session credentials in the client environment take precedence.
+
+Run `cosmos-mcp login` again when Cosmos rejects an expired session. Run `cosmos-mcp logout` to remove the local credential. Keep the header out of MCP arguments, chat, and Git.
 
 ---
 
 ## Usage
 
+The `moodboard` MCP prompt takes a visual brief and asks the assistant to group public search results into design directions. In Claude Code, use `/mcp__cosmos__moodboard`. The element, collection and combined keyword searches read the first page of public results on cosmos.so. They run without a login or token refresh. The filtered search and visual similarity tools use the pinned MCP release from [mrmos/cosmos-mcp](https://github.com/mrmos/cosmos-mcp).
+
 Talk to it in plain language — Claude picks the tool. Two tiers:
 
-- **No token needed** — the six read-only tools (search, trending, board lookup) work immediately after install. Skip the `env` block entirely.
-- **Token unlocks the rest** — saving, your boards, and similar-element lookups need auth. Set `COSMOS_ACCESS_TOKEN`, or just say *"log into cosmos as me@email.com"* and Claude calls `cosmos_login` at runtime.
+- **No token needed** — the public discovery tools (search, trending, board lookup) work immediately after install. Skip the `env` block entirely.
+- **Token unlocks the rest** — saving, your boards, and similar-element lookups need auth. Use the terminal sign-in above.
 
 ```
 "Search cosmos for brutalist typography"
